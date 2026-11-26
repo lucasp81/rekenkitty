@@ -714,6 +714,9 @@ function winkelDing(ding, euro) {
   return d;
 }
 /* bedrag in euro's opbouwen uit munten en briefjes, groot naar klein */
+/* uit het hoofd op te tellen: een van de twee onder de 10, of samen niet over het tiental
+   (of precies op een tiental uit, zoals 36 + 24). Dus geen 38 + 47. */
+function hoofdSom(a, b) { return a < 10 || b < 10 || a % 10 + b % 10 <= 10; }
 function inGeld(euro, stukken) {
   const r = [];
   stukken.slice().sort((a, b) => b - a).forEach(s => { while (euro * 100 >= s) { r.push(s); euro -= s / 100; } });
@@ -751,7 +754,8 @@ SPELLEN.rekengeld = {
     }
 
     if (soort === "samen") {
-      const p1 = rnd(2, Math.floor(max / 2)), p2 = rnd(2, max - p1);
+      let p1, p2;
+      do { p1 = rnd(2, Math.floor(max / 2)); p2 = rnd(2, max - p1); } while (!hoofdSom(p1, p2));
       return invulVraag("Je koopt " + deDing(d1) + " en " + deDing(d2) + ". Hoeveel moet je samen betalen?", vlak => {
         const rij = el("div", { class: "rij", stijl: "gap:40px" });
         rij.appendChild(winkelDing(d1, p1));
@@ -786,7 +790,9 @@ SPELLEN.rekengeld = {
     }
 
     if (soort === "genoeg") {
-      const p1 = rnd(5, 30), p2 = rnd(5, 30), heb = kies([20, 30, 40, 50]);
+      let p1, p2;
+      do { p1 = rnd(5, 30); p2 = rnd(5, 30); } while (!hoofdSom(p1, p2));
+      const heb = kies([20, 30, 40, 50]);
       const kan = p1 + p2 <= heb;
       const opties = ["Ja, dat kan", "Nee, te weinig"];
       return keuzeVraag({

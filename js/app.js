@@ -1,9 +1,8 @@
 /* =========================================================================
    app.js - de schermen, de oefenronde en de puntentelling
 
-   Een ronde is tien vragen: vijf lesdoelen uit blok 1 en vijf uit blok 2, door
-   elkaar. De volgende ronde neemt de vijf die de vorige keer niet aan de beurt
-   waren, zodat in elke twee rondes alle twintig lesdoelen langskomen.
+   Een ronde is tien vragen: twee tafelvragen, tot vier andere lesdoelen uit
+   blok 3 en de rest herhaling uit blok 2 en blok 1 (zie maakRondeBlok3).
    Alles past op één liggend tabletscherm; er hoeft nooit gescrold te worden.
    ========================================================================= */
 "use strict";
@@ -446,15 +445,16 @@ function toonOuders() {
   const volgende = SPELVOLGORDE_BLOK3.find(id => !Blok3.isOpen(id));
   if (volgende) kaart.appendChild(el("div", { class: "midden" }, [el("button", {
     class: "knop stil", type: "button", tekst: "🔓 " + SPELLEN[volgende].titel + " nu al vrijgeven",
-    onclick() { Voortgang.geefBlok3Vrij(); melding(SPELLEN[volgende].titel + " is vrij"); toonOuders(); }
+    onclick() { Voortgang.geefBlok3Vrij(volgende); melding(SPELLEN[volgende].titel + " is vrij"); toonOuders(); }
   })]));
   kaart.appendChild(el("h3", { class: "tussenkop", tekst: "Hoe de app werkt" }));
   kaart.appendChild(el("p", {
     class: "klein",
     html: "Elke ronde bestaat uit tien vragen. Twee daarvan zijn altijd de tafels (2, 5 en 10, en later ook 3). " +
       "Daarnaast tot vier andere onderwerpen uit blok 3 en de rest herhaling uit blok 2 en blok 1. " +
-      "De lesdoelen van blok 3 komen niet allemaal tegelijk: eerst de tafels, plus en min tot 100 en verdubbelen/halveren, " +
-      "daarna om de paar rondes iets nieuws (kwartieren, kilogram en gram, omtrek) en als laatste de tafel van 3. " +
+      "De lesdoelen van blok 3 komen niet allemaal tegelijk, maar in de volgorde van de lesdoelenposter: eerst de tafels, " +
+      "kwartieren en plus en min tot 100, daarna om de twee rondes iets nieuws, en als laatste halveren. " +
+      "Alle sommen zijn uit het hoofd te doen; sommen als 92 − 18 of 38 + 25 komen niet voor. " +
       "Is de juf al verder? Met de knop hierboven geef je het volgende lesdoel eerder vrij."
   }));
   kaart.appendChild(el("p", {

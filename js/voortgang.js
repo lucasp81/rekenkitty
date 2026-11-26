@@ -90,7 +90,8 @@ const Voortgang = (() => {
     ronde: null,          /* de ronde waar ze nu mee bezig is */
     nogTeDoen: {},        /* per blok: lesdoelen die in deze cyclus nog niet aan de beurt waren */
     blok3Start: 0,        /* aantal afgeronde rondes toen blok 3 erbij kwam */
-    blok3Extra: 0,        /* zoveel lesdoelen van blok 3 heeft papa/mama al eerder vrijgegeven */
+    blok3Extra: 0,        /* (oud) zoveel lesdoelen van blok 3 waren eerder vrijgegeven */
+    blok3Vrij: [],        /* lesdoelen van blok 3 die al vrij zijn, los van het aantal rondes */
     stickersBlok3: true,  /* de 16 stickers van blok 3 zijn verrekend */
     geluid: true
   };
@@ -113,6 +114,17 @@ const Voortgang = (() => {
       if (oud.stickersBlok3 === undefined && d.stickers >= 32)
         d.stickerDrempel = Math.max(d.stickerDrempel, (Math.floor(d.punten / PUNTEN_PER_STICKER) + 1) * PUNTEN_PER_STICKER);
       d.stickersBlok3 = true;
+      /* Sinds de echte lesdoelenposter van blok 3 komen de lesdoelen in een andere
+         volgorde vrij. Wat in de vorige versie al vrij was, blijft vrij. Halveren
+         zat toen bij verdubbelen in; dat is nu een eigen lesdoel. */
+      if (oud.blok3Vrij === undefined && oud.blok3Start !== undefined) {
+        const vroeger = [["tafels", 0], ["plus100", 0], ["dubbel", 0], ["kwartier", 2], ["gewicht", 4], ["omtrek", 7], ["tafel3", 12]];
+        const r = Math.max(0, d.rondes - (d.blok3Start || 0));
+        const n = Math.min(vroeger.length, vroeger.filter(x => x[1] <= r).length + (d.blok3Extra || 0));
+        const vrij = vroeger.slice(0, n).map(x => x[0]);
+        if (vrij.includes("dubbel")) vrij.push("halveren");
+        d.blok3Vrij = vrij;
+      }
     }
   } catch (e) { /* geen opslag beschikbaar: dan onthoudt hij het alleen deze sessie */ }
 
@@ -217,8 +229,12 @@ const Voortgang = (() => {
 
     /* ---------- blok 3 komt stap voor stap vrij ---------- */
     blok3Rondes() { return Math.max(0, d.rondes - (d.blok3Start || 0)); },
-    get blok3Extra() { return d.blok3Extra || 0; },
-    geefBlok3Vrij() { d.blok3Extra = (d.blok3Extra || 0) + 1; bewaar(); },
+    get blok3Vrij() { return d.blok3Vrij || []; },
+    geefBlok3Vrij(id) {
+      if (!d.blok3Vrij) d.blok3Vrij = [];
+      if (!d.blok3Vrij.includes(id)) d.blok3Vrij.push(id);
+      bewaar();
+    },
 
     /* ---------- de lopende ronde ---------- */
     bewaarRonde(ronde) { d.ronde = ronde; bewaar(); },

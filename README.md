@@ -1,7 +1,6 @@
 # Rekenkitty
 
-Een rekenoefenapp voor groep 4, gemaakt bij de lesdoelen van **Alles telt Q, groep 4, blok 1 en blok 2**,
-en bij wat de juf schreef over **blok 3**.
+Een rekenoefenapp voor groep 4, gemaakt bij de lesdoelen van **Alles telt Q, groep 4, blok 1, blok 2 en blok 3**.
 Bedoeld voor een tablet in liggende stand: alles gaat met tikken en slepen, er komt nooit een
 schermtoetsenbord in beeld en er hoeft nooit gescrold te worden.
 
@@ -13,28 +12,36 @@ Eén ronde is tien vragen. Op het startscherm staat daarvoor één knop, **Start
 
 Door elkaar oefenen blijft beter hangen dan tien keer hetzelfde soort som.
 
+**Alles is uit het hoofd te doen.** Er komen geen sommen voor die je eigenlijk alleen op papier of met een
+getallenlijn kunt maken, zoals 92 − 18 of 38 + 25 (twee tweecijferige getallen over het tiental heen).
+Alleen bij het lesdoel over de getallenlijn (blok 1) staat de getallenlijn er zelf bij.
+
 ## Wat er geoefend wordt in blok 3
 
-Blok 3 komt **stap voor stap**, zodat het leuk blijft en het moeilijke langzaam komt:
+De lesdoelen komen uit de lesdoelenposter van blok 3 en worden **in de volgorde van de poster** vrijgegeven,
+zodat het leuk blijft en het nieuwe langzaam komt. Wat al eens vrij was, blijft vrij.
 
 | Komt vrij | Lesdoel | Wat ze doet |
 | --- | --- | --- |
-| meteen | Ik oefen de tafels van 2, 5 en 10 | groepjes tellen bij 3 × 2, rijtjes van de tafel afmaken, keersommen, ? × 5 = 20, ballonnen uit de tafel van 5 aantikken, verhaaltjes (handjes, sokken, briefjes van 10), afleiden: 10 × 5 = 50, dus 9 × 5 = ? |
-| meteen | Ik oefen optellen en aftrekken tot en met 100 | eerst 40 + 30 en 34 + 20, dan 34 + 25, daarna 38 + 25 en 72 − 36; ook in twee stappen (eerst de tientallen) en als verhaaltje |
-| meteen | Ik oefen halveren en verdubbelen | eerst met plaatjes tot 12, dan de verdubbel- en halveermachine, tientallen (de helft van 70), verhaaltjes, twee keer door de machine, terugrekenen |
-| na 2 rondes | Ik oefen klokkijken met kwartieren | waar staat de lange wijzer bij kwart over/voor, klok aflezen, de goede klok kiezen, zelf zetten, een kwartier later, hoe lang duurt het |
-| na 4 rondes | Ik leer over kilogram en gram | wat is zwaarder op de weegschaal, gram of kilogram, gewichtjes optellen, hoeveel pakjes van 250 gram is 1 kilo, de weegschaal recht maken |
-| na 7 rondes | Ik leer wat omtrek is | wat is de omtrek, randjes tellen op ruitjespapier, rechthoek en vierkant in cm, driehoek, hek om de tuin, welke figuur heeft de langste omtrek |
-| na 12 rondes | Ik oefen de tafel van 3 | net als de andere tafels, met klavertjes drie |
+| meteen | Ik leer de tafels van 2, 5 en 10 en gebruik daarbij x | groepjes tellen bij 3 × 2, welke keersom hoort bij het plaatje, plussom als keersom schrijven, rijtjes van de tafel, keersommen, ? × 5 = 20, ballonnen uit de tafel van 5 aantikken, verhaaltjes, afleiden: 10 × 5 = 50, dus 9 × 5 = ? |
+| meteen | Ik leer klokkijken met kwartieren | waar staat de lange wijzer bij kwart over/voor, klok aflezen, de goede klok kiezen, zelf zetten, een kwartier later, hoe lang duurt het |
+| meteen | Ik oefen optellen en aftrekken tot en met 100 | eerst 40 + 30, 34 + 20 en 34 + 5, dan 34 + 25, 78 − 36 en 47 + 5, daarna ook 36 + 24 = 60 en 70 − 24; ook in twee stappen (eerst de tientallen) en als verhaaltje |
+| na 2 rondes | Ik leer wat kilogram en gram is | wat is zwaarder op de weegschaal, gram of kilogram, gewichtjes optellen, hoeveel pakjes van 250 gram is 1 kilo, de weegschaal recht maken |
+| na 4 rondes | Ik oefen geld wisselen en terugbetalen | hoeveel munten krijg je voor een briefje, welk stapeltje is evenveel, zelf wisselen op de toonbank, hoeveel krijg je terug, het goede wisselgeld kiezen, zelf winkelier zijn en wisselgeld neerleggen |
+| na 6 rondes | Ik oefen verdubbelen van hoeveelheden | met plaatjes en doosjes, de verdubbelmachine, verhaaltjes, twee keer door de machine, terugrekenen |
+| na 8 rondes | Ik leer de tafel van 3 | net als de andere tafels, met klavertjes drie |
+| na 10 rondes | Ik leer over omtrek | wat is de omtrek, randjes tellen op ruitjespapier, rechthoek en vierkant in cm, driehoek, hek om de tuin, welke figuur heeft de langste omtrek |
+| na 12 rondes | Ik oefen schattend rekenen met geld | wat kost 4,95 euro ongeveer, ongeveer samen, is mijn briefje genoeg, wat is het kleinste briefje, 19 + 31 euro is ongeveer 50 |
+| na 14 rondes | Ik oefen halveren van hoeveelheden | eerlijk verdelen over twee kinderen, tienstaven en blokjes halveren (soms met inwisselen), de halveermachine, verhaaltjes, terugrekenen |
+
+Verdubbelen en halveren gaan alleen met getallen die uit het hoofd te doen zijn: het dubbele van 34 (60 + 8),
+de helft van 48 (20 + 4) of van 70 (35), maar niet de helft van 74.
 
 Een lesdoel dat net vrij is gekomen zit in de eerstvolgende ronde, met een meldinkje "✨ Nieuw". Elk lesdoel
 begint op niveau 1 (met plaatjes) en wordt pas moeilijker als het twee keer achter elkaar in één keer goed gaat.
 
 Is de juf al verder dan de app? In de ouderhoek staat onder **Blok 3: wat komt wanneer** een knop om het volgende
 lesdoel meteen vrij te geven.
-
-De titels van de lesdoelen van blok 3 zijn zelf bedacht op basis van de brief van de juf; er was (nog) geen
-lesdoelenposter van blok 3 zoals bij blok 1 en 2.
 
 ## Wat er geoefend wordt in blok 2
 
@@ -128,7 +135,7 @@ in de totalen "Sinds het begin".
 4. Na een minuut staat de app op `https://JOUWNAAM.github.io/rekenkitty/`.
 
 Later iets aangepast? Push de wijziging en zet in `sw.js` het nummer bij `VERSIE` één hoger
-(nu staat er `rekenkitty-v5`; de volgende keer wordt dat `rekenkitty-v6`). Dan haalt de tablet de nieuwe versie op in plaats van de
+(nu staat er `rekenkitty-v6`; de volgende keer wordt dat `rekenkitty-v7`). Dan haalt de tablet de nieuwe versie op in plaats van de
 opgeslagen oude.
 
 ## Op de tablet zetten

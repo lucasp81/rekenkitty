@@ -1,44 +1,50 @@
 /* =========================================================================
    spellen3.js - een vraaggenerator per lesdoel van groep 4, blok 3
 
-   Volgens de brief van de juf:
-     - verder met optellen en aftrekken tot en met 100
-     - klokkijken met kwartieren
-     - de tafels van 2, 5 en 10, en later in het blok de tafel van 3
-     - omtrek
-     - halveren en verdubbelen van hoeveelheden
-     - kilogram en gram
+   De lesdoelen van de lesdoelenposter van blok 3, in de volgorde van de poster:
+     - Ik leer de tafels van 2, 5 en 10 en gebruik daarbij x
+     - Ik leer klokkijken met kwartieren
+     - Ik oefen optellen en aftrekken tot en met 100
+     - Ik leer wat kilogram en gram is
+     - Ik oefen geld wisselen en terugbetalen
+     - Ik oefen verdubbelen van hoeveelheden
+     - Ik leer de tafel van 3
+     - Ik leer over omtrek
+     - Ik oefen schattend rekenen met geld
+     - Ik oefen halveren van hoeveelheden
 
-   De lesdoelen komen niet allemaal tegelijk. Eerst de tafels, plus en min tot
-   100 en verdubbelen/halveren; daarna komt er om de paar rondes een nieuw
-   lesdoel bij (zie BLOK3_VOLGORDE). De tafel van 3 komt als laatste.
+   De lesdoelen komen niet allemaal tegelijk, maar in de volgorde van de poster:
+   om de paar rondes komt er een bij (zie BLOK3_VOLGORDE). Wat al eerder vrij
+   was, blijft vrij.
+
+   Alles moet uit het hoofd te doen zijn, zonder kladpapier of getallenlijn:
+   geen sommen als 92 − 18 of 38 + 25 (twee tweecijferige getallen over het
+   tiental heen).
 
    Gebruikt de bouwstenen uit kern.js en hulpjes uit spellen.js en spellen2.js
-   (groepjes, mabPlaatje, reeksVraag, woord, somRij, klokPlaatje, ...).
+   (groepjes, mabPlaatje, reeksVraag, woord, somRij, klokPlaatje, geldPlaatje, ...).
    ========================================================================= */
 "use strict";
 
-/* Volgorde waarin de lesdoelen van blok 3 vrijkomen, en na hoeveel afgeronde
-   rondes (geteld vanaf de eerste ronde met blok 3). */
+/* Volgorde waarin de lesdoelen van blok 3 vrijkomen (de volgorde van de poster),
+   en na hoeveel afgeronde rondes (geteld vanaf de eerste ronde met blok 3). */
 const BLOK3_VOLGORDE = [
-  ["tafels", 0], ["plus100", 0], ["dubbel", 0],
-  ["kwartier", 2], ["gewicht", 4], ["omtrek", 7], ["tafel3", 12]
+  ["tafels", 0], ["kwartier", 0], ["plus100", 0], ["gewicht", 2], ["geldwissel", 4],
+  ["dubbel", 6], ["tafel3", 8], ["omtrek", 10], ["schatgeld", 12], ["halveren", 14]
 ];
 const SPELVOLGORDE_BLOK3 = BLOK3_VOLGORDE.map(x => x[0]);
 
 const Blok3 = {
-  aantalOpen() {
-    const r = Voortgang.blok3Rondes();
-    const open = BLOK3_VOLGORDE.filter(x => x[1] <= r).length + Voortgang.blok3Extra;
-    return Math.min(BLOK3_VOLGORDE.length, open);
+  /* vrij als de ronde bereikt is, of als papa/mama (of een eerdere versie) het al vrijgaf */
+  isOpen(id) {
+    const x = BLOK3_VOLGORDE.find(y => y[0] === id);
+    return !!x && (x[1] <= Voortgang.blok3Rondes() || Voortgang.blok3Vrij.includes(id));
   },
-  open() { return SPELVOLGORDE_BLOK3.slice(0, this.aantalOpen()); },
-  isOpen(id) { return this.open().includes(id); },
+  open() { return SPELVOLGORDE_BLOK3.filter(id => this.isOpen(id)); },
   /* nog zoveel rondes tot dit lesdoel vrijkomt (alleen zinnig als het nog dicht is) */
   rondesTot(id) {
-    const i = SPELVOLGORDE_BLOK3.indexOf(id) - Voortgang.blok3Extra;
-    if (i < 0) return 0;
-    return Math.max(1, BLOK3_VOLGORDE[i][1] - Voortgang.blok3Rondes());
+    const x = BLOK3_VOLGORDE.find(y => y[0] === id);
+    return x ? Math.max(1, x[1] - Voortgang.blok3Rondes()) : 0;
   }
 };
 
@@ -211,6 +217,35 @@ function tafelVraag(tafels, niv, soorten) {
 
   if (soort === "ballonnen") return ballonVraag(k, niv);
 
+  /* het ×-teken gebruiken: welke keersom hoort bij de groepjes? */
+  if (soort === "kiessom") {
+    const g = Math.max(2, Math.min(n, 6));
+    const kOk = g * k <= 50 ? k : 2;
+    const goed = g + " × " + kOk;
+    const ander = kOk === 2 ? 5 : 2;
+    const fout = [g + " + " + kOk, (g + 1) + " × " + kOk, g + " × " + ander, (g - 1) + " × " + kOk]
+      .filter((x, i, a) => !x.startsWith("0 ") && x !== goed && a.indexOf(x) === i);
+    const opties = schud([goed].concat(fout.slice(0, niv === 1 ? 2 : 3)));
+    return keuzeVraag({
+      opdracht: "Welke <b>keersom</b> hoort bij het plaatje?",
+      uitleg: "Je ziet " + g + " groepjes van " + kOk + ". Dat schrijf je als " + g + " × " + kOk +
+        ". Het teken × zeg je als ‘keer’. " + g + " × " + kOk + " = " + plusReeks(g, kOk) + " = " + g * kOk + ".",
+      opties, goed: opties.indexOf(goed),
+      boven(vlak) { vlak.appendChild(groepjes(g, kOk, plaatje)); },
+      inhoud(knop, x) { knop.textContent = x; }
+    });
+  }
+
+  /* van een plussom een keersom maken */
+  if (soort === "schrijf") {
+    const g = Math.max(2, Math.min(n, 6));
+    return invulVraag("Schrijf de plussom als <b>keersom</b> en reken hem uit.", vlak => {
+      vlak.appendChild(somRij([reeks(g, () => k).join(" + ")]));
+      vlak.appendChild(somRij(["?", "×", k, "=", "?"]));
+      vlak.appendChild(cijferpad());
+    }, [g, g * k], "Er staat " + g + " keer " + k + ". Dat is " + g + " × " + k + " = " + g * k + "." + tafelTip(k));
+  }
+
   if (soort === "verhaal") {
     const [ding, tekst, eenheid] = kies(TAFELVERHALEN[k]);
     const vraag = invulVraag(tekst(n), vlak => {
@@ -260,20 +295,20 @@ function tafelVraag(tafels, niv, soorten) {
 
 SPELLEN.tafels = {
   titel: "Tafels van 2, 5 en 10", emoji: "✖️", blok: 3,
-  doel: "Ik oefen de tafels van 2, 5 en 10",
+  doel: "Ik leer de tafels van 2, 5 en 10 en gebruik daarbij x",
   maak(niv) {
-    if (niv === 1) return tafelVraag([2, 10, 10, 2, 5], 1, ["groepjes", "groepjes", "keuze", "rij"]);
-    if (niv === 2) return tafelVraag([2, 5, 10], 2, ["som", "som", "groepjes", "keuze", "gat", "ballonnen", "verhaal"]);
+    if (niv === 1) return tafelVraag([2, 10, 10, 2, 5], 1, ["groepjes", "groepjes", "kiessom", "keuze", "rij"]);
+    if (niv === 2) return tafelVraag([2, 5, 10], 2, ["som", "som", "groepjes", "schrijf", "keuze", "gat", "ballonnen", "verhaal"]);
     return tafelVraag([2, 5, 10, 5], 3, ["som", "som", "gat", "ballonnen", "verhaal", "buur"]);
   }
 };
 
 SPELLEN.tafel3 = {
   titel: "De tafel van 3", emoji: "🍀", blok: 3,
-  doel: "Ik oefen de tafel van 3",
+  doel: "Ik leer de tafel van 3",
   maak(niv) {
-    if (niv === 1) return tafelVraag([3], 1, ["groepjes", "groepjes", "rij", "keuze"]);
-    if (niv === 2) return tafelVraag([3], 2, ["som", "groepjes", "rij", "keuze", "verhaal", "ballonnen"]);
+    if (niv === 1) return tafelVraag([3], 1, ["groepjes", "groepjes", "kiessom", "rij", "keuze"]);
+    if (niv === 2) return tafelVraag([3], 2, ["som", "groepjes", "schrijf", "rij", "keuze", "verhaal", "ballonnen"]);
     return tafelVraag([3], 3, ["som", "som", "gat", "ballonnen", "verhaal", "buur"]);
   }
 };
@@ -281,10 +316,18 @@ SPELLEN.tafel3 = {
 /* =========================================================================
    3. Optellen en aftrekken tot en met 100
    ========================================================================= */
+/* Alleen sommen die uit het hoofd kunnen:
+   TT         40 + 30, 80 − 50
+   TE_T       34 + 20, 58 − 30
+   TE_E       34 + 5, 58 − 3            (niet over het tiental)
+   TE_E_over  47 + 5, 63 − 8            (over het tiental, met een getal onder de 10)
+   TE_TE      34 + 25, 78 − 36          (niet over het tiental)
+   rond       36 + 24 = 60, 70 − 24     (precies op of vanaf een heel tiental)
+   Twee tweecijferige getallen over het tiental heen (38 + 25, 92 − 18) komen niet voor. */
 function plus100Getallen(niv) {
   const soort = niv === 1 ? kies(["TT", "TE_E", "TE_T", "TE_T"])
     : niv === 2 ? kies(["TE_TE", "TE_TE", "TE_T", "TE_E_over"])
-    : kies(["TE_TE_over", "TE_TE_over", "TE_TE"]);
+    : kies(["TE_TE", "TE_TE", "TE_E_over", "rond"]);
   const plus = Math.random() < .5;
   const TE = () => rnd(1, 9) * 10 + rnd(1, 9);
   for (let t = 0; t < 400; t++) {
@@ -292,6 +335,13 @@ function plus100Getallen(niv) {
     if (soort === "TT") { a = rnd(1, 9) * 10; b = rnd(1, 9) * 10; }
     else if (soort === "TE_E" || soort === "TE_E_over") { a = TE(); b = rnd(2, 9); }
     else if (soort === "TE_T") { a = TE(); b = rnd(1, 8) * 10; }
+    else if (soort === "rond") {
+      if (plus) { a = rnd(1, 8) * 10 + rnd(1, 9); b = rnd(1, 8) * 10 + (10 - a % 10); }
+      else { a = rnd(3, 10) * 10; b = rnd(1, a / 10 - 1) * 10 + rnd(1, 9); }
+      if (b < 11 || b % 10 === 0) continue;
+      if (plus ? a + b > 100 : a - b < 1) continue;
+      return { a, b, plus, soort };
+    }
     else { a = TE(); b = rnd(1, 8) * 10 + rnd(1, 9); }
     const over = plus ? a % 10 + b % 10 >= 10 : a % 10 < b % 10;
     const moetOver = soort.endsWith("_over");
@@ -388,7 +438,7 @@ SPELLEN.plus100 = {
 };
 
 /* =========================================================================
-   4. Halveren en verdubbelen
+   4. Verdubbelen en halveren (twee lesdoelen)
    ========================================================================= */
 function machine(tekst) {
   return el("div", { class: "machine", html: tekst });
@@ -439,76 +489,97 @@ function helftUitleg(x) {
   return "Halveren is eerlijk in twee gelijke delen verdelen: " + h + " + " + h + " = " + x + ". De helft van " + x + " is " + h + ".";
 }
 
+/* Getallen die uit het hoofd te verdubbelen zijn: tientallen en eenheden apart
+   verdubbelen en dan samen (het dubbele van 34 = 60 + 8). */
+const DUBBEL_NIV3 = [11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 31, 32, 33, 34, 35, 41, 42, 43, 44, 45, 50];
+/* Getallen die uit het hoofd te halveren zijn: even tientallen met even eenheden
+   (de helft van 48 = 20 + 4), de oneven tientallen (de helft van 70 = 35) en 100. */
+const HELFT_NIV3 = [12, 14, 16, 18, 24, 26, 28, 42, 44, 46, 48, 62, 64, 66, 68, 82, 84, 86, 88,
+  30, 50, 70, 90, 40, 60, 80, 100];
+const DUBBELPLAATJES = ["🍓", "🐞", "🧁", "🌸", "🍪", "🐟", "⭐", "🍒"];
+
+/* som-vragen die bij verdubbelen en halveren allebei voorkomen */
+function machineVraag(dubbel, x) {
+  const d = 2 * x;
+  const inGetal = dubbel ? x : d, uitGetal = dubbel ? d : x;
+  return invulVraag("Wat komt er uit de <b>" + (dubbel ? "verdubbelmachine" : "halveermachine") + "</b>?", vlak => {
+    const rij = el("div", { class: "rij", stijl: "gap:14px" });
+    rij.appendChild(el("div", { class: "hokje", tekst: String(inGetal) }));
+    rij.appendChild(woord("→", 30));
+    rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ de helft"));
+    rij.appendChild(woord("→", 30));
+    rij.appendChild(invoerVak());
+    vlak.appendChild(rij);
+    vlak.appendChild(cijferpad());
+  }, [uitGetal], dubbel ? dubbelUitleg(x) : helftUitleg(d));
+}
+function kettingVraag(dubbel) {
+  const start = dubbel ? kies([2, 3, 4, 5, 6, 10, 12, 15, 20, 25]) : kies([20, 40, 60, 80, 100, 12, 16, 24, 28, 48]);
+  const een = dubbel ? 2 * start : start / 2;
+  const twee = dubbel ? 2 * een : een / 2;
+  return invulVraag("Het getal gaat <b>twee keer</b> door de " + (dubbel ? "verdubbelmachine" : "halveermachine") + ". Wat komt eruit?", vlak => {
+    const rij = el("div", { class: "rij", stijl: "gap:10px" });
+    rij.appendChild(el("div", { class: "hokje", tekst: String(start) }));
+    rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ helft"));
+    rij.appendChild(invoerVak());
+    rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ helft"));
+    rij.appendChild(invoerVak());
+    vlak.appendChild(rij);
+    vlak.appendChild(cijferpad());
+  }, [een, twee], dubbel ? "Het dubbele van " + start + " is " + een + ". Het dubbele van " + een + " is " + twee + "."
+    : "De helft van " + start + " is " + een + ". De helft van " + een + " is " + twee + ".");
+}
+
 SPELLEN.dubbel = {
-  titel: "Verdubbelen en halveren", emoji: "🪄", blok: 3,
-  doel: "Ik oefen halveren en verdubbelen",
+  titel: "Verdubbelen", emoji: "🪄", blok: 3,
+  doel: "Ik oefen verdubbelen van hoeveelheden",
   maak(niv) {
-    const dubbel = Math.random() < .5;
-    const plaatje = kies(["🍓", "🐞", "🧁", "🌸", "🍪", "🐟", "⭐", "🍒"]);
-    /* x is het getal dat verdubbeld wordt; bij halveren is 2x het begingetal */
+    const plaatje = kies(DUBBELPLAATJES);
     let x;
     if (niv === 1) x = rnd(1, 6);
     else if (niv === 2) x = kies([rnd(4, 10), rnd(6, 10), kies([10, 20, 30, 40, 50]), kies([10, 20, 40])]);
-    else x = kies([kies([15, 25, 35, 45]), rnd(11, 24), rnd(11, 44), kies([12, 13, 14, 21, 22, 23, 31, 32, 33, 41, 42, 43])]);
-    if (x > 50) x = 50;
+    else x = kies(DUBBEL_NIV3);
     const d = 2 * x;
-    const soort = niv === 1 ? kies(["plaatje", "plaatje", "machine"])
-      : niv === 2 ? kies(["machine", "verhaal", "plaatje", "som"])
+    let soort = niv === 1 ? kies(["plaatje", "plaatje", "machine", "doosjes"])
+      : niv === 2 ? kies(["machine", "verhaal", "plaatje", "som", "doosjes"])
       : kies(["machine", "verhaal", "ketting", "terug", "som"]);
+    /* terugrekenen is halveren: alleen met getallen die makkelijk te halveren zijn */
+    if (soort === "terug" && !HELFT_NIV3.includes(d)) soort = "machine";
+    if (soort === "doosjes" && x > 10) soort = "plaatje";
 
-    if (soort === "plaatje") {
-      if (dubbel)
-        return invulVraag("<b>Verdubbelen!</b> Er komen er nog <b>evenveel</b> bij. Hoeveel zijn het er dan samen?", vlak => {
-          vlak.appendChild(dubbelPlaatje(x, plaatje, true));
-          const rij = el("div", { class: "rij" });
-          rij.appendChild(woord("Het dubbele van " + x + " is"));
-          rij.appendChild(invoerVak());
-          vlak.appendChild(rij);
-          vlak.appendChild(cijferpad());
-        }, [d], dubbelUitleg(x));
-      return invulVraag("<b>Halveren!</b> Er zijn <b>" + d + "</b> " + plaatje + ". Jij krijgt de helft. Hoeveel krijg je?", vlak => {
-        vlak.appendChild(dingenRij(d, plaatje));
+    if (soort === "plaatje" && x <= 12)
+      return invulVraag("<b>Verdubbelen!</b> Er komen er nog <b>evenveel</b> bij. Hoeveel zijn het er dan samen?", vlak => {
+        vlak.appendChild(dubbelPlaatje(x, plaatje, true));
         const rij = el("div", { class: "rij" });
-        rij.appendChild(woord("De helft van " + d + " is"));
+        rij.appendChild(woord("Het dubbele van " + x + " is"));
         rij.appendChild(invoerVak());
         vlak.appendChild(rij);
         vlak.appendChild(cijferpad());
-      }, [x], helftUitleg(d));
-    }
+      }, [d], dubbelUitleg(x));
 
-    if (soort === "machine") {
-      const inGetal = dubbel ? x : d, uitGetal = dubbel ? d : x;
-      return invulVraag("Wat komt er uit de <b>" + (dubbel ? "verdubbelmachine" : "halveermachine") + "</b>?", vlak => {
-        const rij = el("div", { class: "rij", stijl: "gap:14px" });
-        rij.appendChild(el("div", { class: "hokje", tekst: String(inGetal) }));
-        rij.appendChild(woord("→", 30));
-        rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ de helft"));
-        rij.appendChild(woord("→", 30));
-        rij.appendChild(invoerVak());
+    /* hoeveelheden: een doosje, en dan nog zo'n doosje */
+    if (soort === "doosjes") {
+      const ding = kies([["🥚", "eieren", "doos"], ["🖍️", "krijtjes", "doosje"], ["🍫", "bonbons", "doosje"], ["🧦", "sokken", "la"]]);
+      return invulVraag("In een " + ding[2] + " zitten <b>" + x + "</b> " + ding[1] + ". Kitty heeft <b>twee</b> van die " +
+        (ding[2] === "la" ? "laden" : ding[2] === "doos" ? "dozen" : "doosjes") + ". Hoeveel " + ding[1] + " zijn dat?", vlak => {
+        const rij = el("div", { class: "rij", stijl: "gap:24px" });
+        for (let i = 0; i < 2; i++) rij.appendChild(el("div", {
+          stijl: "display:flex;flex-wrap:wrap;gap:2px;max-width:170px;justify-content:center;font-size:28px;padding:8px;" +
+            "border:3px solid #e2b8cb;border-radius:14px;background:#fff7fb",
+          tekst: reeks(x, () => ding[0]).join("")
+        }));
         vlak.appendChild(rij);
+        const r2 = el("div", { class: "rij" });
+        r2.appendChild(woord("Het dubbele van " + x + " is"));
+        r2.appendChild(invoerVak());
+        vlak.appendChild(r2);
         vlak.appendChild(cijferpad());
-      }, [uitGetal], dubbel ? dubbelUitleg(x) : helftUitleg(d));
+      }, [d], "Twee keer evenveel is het dubbele. " + dubbelUitleg(x));
     }
 
-    if (soort === "ketting") {
-      /* twee keer achter elkaar door de machine */
-      let start = dubbel ? kies([2, 3, 4, 5, 6, 10, 12, 15, 20, 25]) : kies([20, 40, 60, 80, 100, 12, 24, 16, 32, 48]);
-      const een = dubbel ? 2 * start : start / 2;
-      const twee = dubbel ? 2 * een : een / 2;
-      return invulVraag("Het getal gaat <b>twee keer</b> door de " + (dubbel ? "verdubbelmachine" : "halveermachine") + ". Wat komt eruit?", vlak => {
-        const rij = el("div", { class: "rij", stijl: "gap:10px" });
-        rij.appendChild(el("div", { class: "hokje", tekst: String(start) }));
-        rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ helft"));
-        rij.appendChild(invoerVak());
-        rij.appendChild(machine(dubbel ? "🪄 dubbel" : "✂️ helft"));
-        rij.appendChild(invoerVak());
-        vlak.appendChild(rij);
-        vlak.appendChild(cijferpad());
-      }, [een, twee], dubbel ? "Het dubbele van " + start + " is " + een + ". Het dubbele van " + een + " is " + twee + "."
-        : "De helft van " + start + " is " + een + ". De helft van " + een + " is " + twee + ".");
-    }
+    if (soort === "ketting") return kettingVraag(true);
 
-    if (soort === "terug") {
+    if (soort === "terug")
       return invulVraag("Kitty verdubbelt een getal en krijgt <b>" + d + "</b>. Met welk getal begon ze?", vlak => {
         const rij = el("div", { class: "rij", stijl: "gap:14px" });
         rij.appendChild(invoerVak());
@@ -519,30 +590,99 @@ SPELLEN.dubbel = {
         vlak.appendChild(rij);
         vlak.appendChild(cijferpad());
       }, [x], "Terugrekenen van verdubbelen is halveren. " + helftUitleg(d));
-    }
 
-    if (soort === "verhaal") {
-      const tekst = dubbel ? kies(DUBBELVERHALEN)(x) : kies(HELFTVERHALEN)(d);
-      return invulVraag(tekst, vlak => {
-        if (niv < 3 && (dubbel ? x : d) <= 20) vlak.appendChild(dingenRij(dubbel ? x : d, plaatje));
+    if (soort === "verhaal")
+      return invulVraag(kies(DUBBELVERHALEN)(x), vlak => {
+        if (niv < 3 && x <= 20) vlak.appendChild(dingenRij(x, plaatje));
         const rij = el("div", { class: "rij" });
-        rij.appendChild(woord(dubbel ? "Het dubbele van " + x + " is" : "De helft van " + d + " is"));
+        rij.appendChild(woord("Het dubbele van " + x + " is"));
         rij.appendChild(invoerVak());
         vlak.appendChild(rij);
         vlak.appendChild(cijferpad());
-      }, [dubbel ? d : x], dubbel ? dubbelUitleg(x) : helftUitleg(d));
-    }
+      }, [d], dubbelUitleg(x));
 
-    /* som: x + x = ? of ? + ? = d */
-    if (dubbel)
+    if (soort === "som")
       return invulVraag("Wat is <b>het dubbele van " + x + "</b>?", vlak => {
         vlak.appendChild(somRij([x, "+", x, "=", "?"]));
         vlak.appendChild(cijferpad());
       }, [d], dubbelUitleg(x));
-    return invulVraag("Wat is <b>de helft van " + d + "</b>? Twee gelijke getallen die samen " + d + " zijn.", vlak => {
-      vlak.appendChild(somRij(["?", "+", "?", "=", d]));
-      vlak.appendChild(cijferpad());
-    }, [x, x], helftUitleg(d));
+
+    return machineVraag(true, x);
+  }
+};
+
+SPELLEN.halveren = {
+  titel: "Halveren", emoji: "✂️", blok: 3,
+  doel: "Ik oefen halveren van hoeveelheden",
+  maak(niv) {
+    const plaatje = kies(DUBBELPLAATJES);
+    /* d is het getal dat gehalveerd wordt, x de helft */
+    let d;
+    if (niv === 1) d = 2 * rnd(1, 6);
+    else if (niv === 2) d = kies([2 * rnd(4, 10), 2 * rnd(5, 10), kies([20, 40, 60, 80, 100]), kies([20, 40, 100])]);
+    else d = kies(HELFT_NIV3);
+    const x = d / 2;
+    let soort = niv === 1 ? kies(["uitdelen", "plaatje", "plaatje", "machine"])
+      : niv === 2 ? kies(["machine", "verhaal", "plaatje", "som", "staven"])
+      : kies(["machine", "verhaal", "ketting", "terug", "som", "staven"]);
+    if (soort === "plaatje" && d > 24) soort = "machine";
+
+    /* eerlijk verdelen over twee kinderen */
+    if (soort === "uitdelen")
+      return uitdeelVraag(d, 2, plaatje,
+        "<b>Halveren!</b> Verdeel de <b>" + d + "</b> " + plaatje + " eerlijk over 2 kinderen.",
+        "Ieder kind krijgt de helft: " + x + ". Controle: " + x + " + " + x + " = " + d + ".");
+
+    /* hoeveelheden tot 100 met tienstaven en blokjes; soms moet er een staaf ingewisseld worden */
+    if (soort === "staven") {
+      const t = Math.floor(d / 10);
+      return mabUitdeelVraag(d, 2,
+        "<b>Halveren!</b> Verdeel <b>" + d + "</b> eerlijk over 2 kinderen. Wat krijgt ieder kind?" +
+          (t % 2 ? " Tip: één staaf kun je inwisselen voor 10 blokjes." : ""),
+        "De helft van " + d + " is " + x + ". " + helftUitleg(d), t % 2 === 1, true);
+    }
+
+    if (soort === "plaatje")
+      return invulVraag("<b>Halveren!</b> Er zijn <b>" + d + "</b> " + plaatje + ". Jij krijgt de helft. Hoeveel krijg je?", vlak => {
+        vlak.appendChild(dingenRij(d, plaatje));
+        const rij = el("div", { class: "rij" });
+        rij.appendChild(woord("De helft van " + d + " is"));
+        rij.appendChild(invoerVak());
+        vlak.appendChild(rij);
+        vlak.appendChild(cijferpad());
+      }, [x], helftUitleg(d));
+
+    if (soort === "ketting") return kettingVraag(false);
+
+    if (soort === "terug")
+      return invulVraag("Kitty halveert een getal en krijgt <b>" + x + "</b>. Met welk getal begon ze?", vlak => {
+        const rij = el("div", { class: "rij", stijl: "gap:14px" });
+        rij.appendChild(invoerVak());
+        rij.appendChild(woord("→", 30));
+        rij.appendChild(machine("✂️ de helft"));
+        rij.appendChild(woord("→", 30));
+        rij.appendChild(el("div", { class: "hokje", tekst: String(x) }));
+        vlak.appendChild(rij);
+        vlak.appendChild(cijferpad());
+      }, [d], "Terugrekenen van halveren is verdubbelen. " + dubbelUitleg(x));
+
+    if (soort === "verhaal")
+      return invulVraag(kies(HELFTVERHALEN)(d), vlak => {
+        if (niv < 3 && d <= 20) vlak.appendChild(dingenRij(d, plaatje));
+        const rij = el("div", { class: "rij" });
+        rij.appendChild(woord("De helft van " + d + " is"));
+        rij.appendChild(invoerVak());
+        vlak.appendChild(rij);
+        vlak.appendChild(cijferpad());
+      }, [x], helftUitleg(d));
+
+    if (soort === "som")
+      return invulVraag("Wat is <b>de helft van " + d + "</b>? Twee gelijke getallen die samen " + d + " zijn.", vlak => {
+        vlak.appendChild(somRij(["?", "+", "?", "=", d]));
+        vlak.appendChild(cijferpad());
+      }, [x, x], helftUitleg(d));
+
+    return machineVraag(false, x);
   }
 };
 
@@ -1153,6 +1293,377 @@ SPELLEN.omtrek = {
         knop.appendChild(roosterFiguur(figs[i], { maat: 26, schaal: 1 }));
         knop.setAttribute("data-naam", "figuur met omtrek " + omtrekken[i]);
       }
+    });
+  }
+};
+
+/* =========================================================================
+   8. Geld wisselen en terugbetalen
+   ========================================================================= */
+/* alle bedragen in centen, net als in spellen2.js */
+function bedragTekst(c) {
+  if (c < 100) return c + " cent";
+  if (c % 100 === 0) return c / 100 + " euro";
+  return Math.floor(c / 100) + "," + String(c % 100).padStart(2, "0") + " euro";
+}
+/* bedrag opbouwen uit munten en briefjes, groot naar klein */
+function inCenten(c, stukken) {
+  const r = [];
+  stukken.slice().sort((a, b) => b - a).forEach(s => { while (c >= s) { r.push(s); c -= s; } });
+  return r;
+}
+/* een rijtje geld, klein getekend, om in een keuzeknop te zetten */
+function geldRij(stukken, maat) {
+  const rij = el("div", { stijl: "display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center;max-width:300px" });
+  stukken.forEach(c => rij.appendChild(geldPlaatje(c, maat || 42)));
+  return rij;
+}
+/* Geld op de toonbank leggen tot het precies doel (centen) is. */
+function toonbankVraag(o) {
+  let inBak = [], bak = null, werkbij = null;
+  const som = () => inBak.reduce((a, b) => a + b, 0);
+  const leg = waarde => {
+    if (!bak || inBak.length >= 14) return;
+    const m = geldPlaatje(waarde, 52);
+    m.style.cursor = "pointer"; m.title = "Tik om terug te leggen";
+    m.addEventListener("click", ev => {
+      ev.stopPropagation();
+      m.remove();
+      const i = inBak.indexOf(waarde); if (i >= 0) inBak.splice(i, 1);
+      werkbij();
+    });
+    bak.appendChild(m); inBak.push(waarde); werkbij(); Geluid.klik();
+  };
+  return {
+    opdracht: o.opdracht, uitleg: o.uitleg,
+    antwoordTekst() {
+      return inBak.length ? inBak.slice().sort((a, b) => b - a).map(bedragTekst).join(" + ") + " = " + bedragTekst(som()) : "geen geld neergelegd";
+    },
+    bouw(vlak) {
+      if (o.boven) o.boven(vlak);
+      const teller = el("div", { class: "label", stijl: "font-size:20px;color:#43263a;font-weight:bold" });
+      bak = el("div", { class: "bak", stijl: "width:100%;max-width:680px" });
+      werkbij = () => {
+        teller.textContent = "Op de toonbank: " + (som() ? bedragTekst(som()) : "nog niets");
+        teller.style.color = som() === o.doel ? "#12a05a" : "#43263a";
+      };
+      dropzone(bak, (bron, waarde) => leg(waarde));
+      vlak.appendChild(teller);
+      vlak.appendChild(el("div", { class: "label", tekst: "↓ toonbank (tik op geld om het terug te leggen)" }));
+      vlak.appendChild(bak);
+      const voorraad = el("div", { class: "voorraad", stijl: "align-items:center" });
+      o.stukken.forEach(w => {
+        const m = geldPlaatje(w, 60);
+        sleepbaar(m, w, { kopie: true, opKlik: () => leg(w) });
+        voorraad.appendChild(m);
+      });
+      vlak.appendChild(voorraad);
+      werkbij();
+    },
+    check() { return som() === o.doel; },
+    toon() {
+      if (!bak) return;
+      bak.innerHTML = "";
+      inBak = [];
+      inCenten(o.doel, o.stukken).forEach(leg);
+    }
+  };
+}
+/* uitleg bij terugbetalen: aanvullen vanaf de prijs tot wat er betaald is */
+function aanvulUitleg(prijs, betaald) {
+  const terug = betaald - prijs;
+  const stap = betaald <= 100 ? 10 : 1000;
+  const tussen = Math.ceil(prijs / stap) * stap;
+  if (tussen === prijs || tussen >= betaald)
+    return "Tel verder vanaf " + bedragTekst(prijs) + " tot " + bedragTekst(betaald) + ": dat is " + bedragTekst(terug) +
+      ". Je krijgt " + bedragTekst(terug) + " terug.";
+  return "Tel verder vanaf " + bedragTekst(prijs) + ": eerst naar " + bedragTekst(tussen) + " (" + bedragTekst(tussen - prijs) +
+    "), dan naar " + bedragTekst(betaald) + " (" + bedragTekst(betaald - tussen) + "). Samen " + bedragTekst(terug) + " terug.";
+}
+/* een aankoop en waarmee betaald wordt, in centen; alles uit het hoofd te doen */
+function aankoop(niv) {
+  const k = niv === 1 ? kies(["10e", "10e", "5e"])
+    : niv === 2 ? kies(["10e", "20e", "1e", "50t"])
+    : kies(["50e", "50e", "20e", "1e5"]);
+  if (k === "5e") return { prijs: rnd(1, 4) * 100, betaald: 500 };
+  if (k === "10e") return { prijs: rnd(1, 9) * 100, betaald: 1000 };
+  if (k === "20e") return { prijs: rnd(niv === 2 ? 11 : 3, 19) * 100, betaald: 2000 };
+  if (k === "50t") return { prijs: rnd(1, 4) * 1000, betaald: 5000 };
+  if (k === "50e") return { prijs: rnd(21, 49) * 100, betaald: 5000 };
+  if (k === "1e") return { prijs: rnd(1, 9) * 10, betaald: 100 };
+  return { prijs: rnd(1, 19) * 5, betaald: 100 };
+}
+const WISSEL_DELEN = {
+  100: [50, 20, 10], 200: [100, 50, 20], 500: [200, 100, 50],
+  1000: [500, 200, 100], 2000: [1000, 500, 200], 5000: [2000, 1000, 500]
+};
+/* een bedrag op een willekeurige manier opsplitsen (niet altijd groot naar klein) */
+function splitsBedrag(c, delen) {
+  for (let t = 0; t < 100; t++) {
+    const r = [];
+    let rest = c;
+    while (rest > 0) {
+      const kan = delen.filter(x => x <= rest);
+      if (!kan.length) break;
+      const x = kies(kan);
+      r.push(x); rest -= x;
+    }
+    if (rest === 0 && r.length >= 2 && r.length <= 6) return r.sort((a, b) => b - a);
+  }
+  return inCenten(c, delen);
+}
+/* een ding uit de winkel met een prijskaartje; c in centen */
+function winkelPrijs(ding, c) {
+  const d = el("div", { stijl: "display:flex;flex-direction:column;align-items:center;gap:2px" });
+  d.appendChild(el("div", { stijl: "font-size:52px;line-height:1", tekst: ding[0] }));
+  d.appendChild(el("div", { class: "prijskaartje", tekst: bedragTekst(c) }));
+  return d;
+}
+/* drie keuzes op een rij (bijvoorbeeld 4, 5, 6); het goede antwoord staat niet altijd in het midden */
+function rondOpties(goed, stap) {
+  const plek = goed - stap < 1 ? 0 : goed - 2 * stap < 1 ? kies([0, 1]) : kies([0, 1, 2]);
+  return [0, 1, 2].map(i => goed + (i - plek) * stap);
+}
+const geldStuk = c => c >= 500 ? "het <b>briefje van " + c / 100 + " euro</b>" : "de munt van <b>" + bedragTekst(c) + "</b>";
+
+SPELLEN.geldwissel = {
+  titel: "Wisselen en terugbetalen", emoji: "💱", blok: 3,
+  doel: "Ik oefen geld wisselen en terugbetalen",
+  maak(niv) {
+    const soort = niv === 1 ? kies(["wisselhoeveel", "terug", "terug", "wisselkies"])
+      : niv === 2 ? kies(["wisselkies", "wisselleg", "terug", "terugleg", "terugkies"])
+      : kies(["wisselleg", "terug", "terugleg", "terugkies", "terug"]);
+    const ding = kies(WINKEL);
+
+    if (soort === "wisselhoeveel") {
+      const [groot, klein] = kies([[1000, 500], [1000, 200], [500, 100], [2000, 1000], [200, 100], [100, 50], [100, 20], [100, 10], [1000, 100]]);
+      const aantal = groot / klein;
+      const naam = c => c >= 500 ? "briefjes van " + c / 100 + " euro" : "munten van " + bedragTekst(c);
+      return invulVraag("Je wisselt " + geldStuk(groot) + " in " + naam(klein) + ". Hoeveel krijg je er?", vlak => {
+        const rij = el("div", { class: "rij", stijl: "gap:16px" });
+        rij.appendChild(geldPlaatje(groot, 90));
+        rij.appendChild(woord("=", 34));
+        rij.appendChild(invoerVak());
+        rij.appendChild(woord("keer", 24));
+        rij.appendChild(geldPlaatje(klein, 90));
+        vlak.appendChild(rij);
+        vlak.appendChild(cijferpad());
+      }, [aantal], reeks(aantal, () => bedragTekst(klein)).join(" + ") + " = " + bedragTekst(groot) +
+        ". Dus " + aantal + " " + naam(klein) + ".");
+    }
+
+    if (soort === "wisselkies") {
+      const doel = niv === 1 ? kies([200, 500, 1000]) : kies([100, 500, 1000, 2000, 5000]);
+      const delen = WISSEL_DELEN[doel];
+      const goed = splitsBedrag(doel, delen);
+      /* foute stapels: één stuk vervangen door een ander, dan klopt het bedrag niet meer */
+      const fout = [];
+      for (let t = 0; t < 60 && fout.length < (niv === 1 ? 2 : 3); t++) {
+        const f = goed.slice();
+        const i = rnd(0, f.length - 1);
+        f[i] = kies(delen.filter(x => x !== f[i]));
+        f.sort((a, b) => b - a);
+        const s = f.reduce((a, b) => a + b, 0);
+        if (s !== doel && !fout.some(x => x.join() === f.join())) fout.push(f);
+      }
+      const opties = schud([goed].concat(fout));
+      return keuzeVraag({
+        opdracht: "Je wisselt " + geldStuk(doel) + ". Bij welk geld krijg je <b>precies evenveel</b>?",
+        uitleg: "Tel het geld op: " + goed.map(bedragTekst).join(" + ") + " = " + bedragTekst(doel) + ".",
+        opties, goed: opties.indexOf(goed), plaatje: true,
+        boven(vlak) { vlak.appendChild(geldPlaatje(doel, 110)); },
+        inhoud(knop, stapel) {
+          knop.appendChild(geldRij(stapel, 60));
+          knop.setAttribute("data-naam", stapel.map(bedragTekst).join(" + "));
+        }
+      });
+    }
+
+    if (soort === "wisselleg") {
+      const doel = niv === 2 ? kies([200, 500, 1000]) : kies([100, 500, 1000, 2000, 5000]);
+      const stukken = WISSEL_DELEN[doel].slice().sort((a, b) => a - b);
+      return toonbankVraag({
+        opdracht: "Wissel " + geldStuk(doel) + ". Leg kleiner geld neer dat samen <b>precies evenveel</b> is.",
+        uitleg: "Bijvoorbeeld: " + splitsBedrag(doel, stukken).map(bedragTekst).join(" + ") + " = " + bedragTekst(doel) + ".",
+        doel, stukken,
+        boven(vlak) { vlak.appendChild(geldPlaatje(doel, 80)); }
+      });
+    }
+
+    const { prijs, betaald } = aankoop(niv);
+    const terug = betaald - prijs;
+    const uitleg = aanvulUitleg(prijs, betaald);
+    const winkel = vlak => {
+      const rij = el("div", { class: "rij", stijl: "gap:40px" });
+      rij.appendChild(winkelPrijs(ding, prijs));
+      rij.appendChild(geldPlaatje(betaald, 80));
+      vlak.appendChild(rij);
+    };
+    const betaaldMet = betaald >= 500 ? "een <b>briefje van " + betaald / 100 + " euro</b>" : "<b>" + bedragTekst(betaald) + "</b>";
+
+    if (soort === "terugleg") {
+      const stukken = betaald <= 100 ? [5, 10, 20, 50] : [100, 200, 500, 1000, 2000].filter(x => x < betaald);
+      return toonbankVraag({
+        opdracht: "Jij bent de winkelier! Kitty koopt " + deDing(ding) + " voor <b>" + bedragTekst(prijs) + "</b> en betaalt met " +
+          betaaldMet + ". Leg het <b>wisselgeld</b> neer.",
+        uitleg, doel: terug, stukken,
+        boven: winkel
+      });
+    }
+
+    if (soort === "terugkies") {
+      const stap = betaald <= 100 ? 10 : 100;
+      const munten = betaald <= 100 ? [50, 20, 10, 5] : [2000, 1000, 500, 200, 100];
+      const waarden = [terug].concat(schud([terug + stap, terug - stap, terug + 2 * stap, prijs]
+        .filter((v, i, a) => v > 0 && v !== terug && v < betaald && a.indexOf(v) === i)).slice(0, 2));
+      const stapels = waarden.map(v => inCenten(v, munten));
+      const opties = schud(reeks(stapels.length));
+      return keuzeVraag({
+        opdracht: "Je koopt " + deDing(ding) + " voor <b>" + bedragTekst(prijs) + "</b> en betaalt met " + betaaldMet +
+          ". Welk <b>wisselgeld</b> krijg je terug?",
+        uitleg, opties, goed: opties.indexOf(0), plaatje: true,
+        boven: winkel,
+        inhoud(knop, i) {
+          knop.appendChild(geldRij(stapels[i], 60));
+          knop.setAttribute("data-naam", bedragTekst(waarden[i]));
+        }
+      });
+    }
+
+    /* terug: hoeveel krijg je terug? */
+    const inCent = betaald <= 100;
+    return invulVraag("Je koopt " + deDing(ding) + " voor <b>" + bedragTekst(prijs) + "</b> en betaalt met " + betaaldMet +
+      ". Hoeveel krijg je <b>terug</b>?", vlak => {
+      winkel(vlak);
+      const r2 = el("div", { class: "rij" });
+      r2.appendChild(woord("Je krijgt"));
+      r2.appendChild(invoerVak());
+      r2.appendChild(woord((inCent ? "cent" : "euro") + " terug"));
+      vlak.appendChild(r2);
+      vlak.appendChild(cijferpad());
+    }, [inCent ? terug : terug / 100], uitleg);
+  }
+};
+
+/* =========================================================================
+   9. Schattend rekenen met geld
+   ========================================================================= */
+/* prijs (in centen) die net onder of net boven een heel aantal euro ligt: 4,95 of 5,05 */
+function bijnaPrijs(e) {
+  const c = e * 100 + kies([-5, -1, -10, -5, -1, 5, 10]);
+  return c > 0 ? c : e * 100 - 1;
+}
+function rondUitleg(c) {
+  const e = Math.round(c / 100);
+  return bedragTekst(c) + " is " + (c < e * 100 ? "bijna " : "net iets meer dan ") + e + " euro";
+}
+const opsomming = lijst => lijst.length < 2 ? lijst.join("") : lijst.slice(0, -1).join(", ") + " en " + lijst[lijst.length - 1];
+
+SPELLEN.schatgeld = {
+  titel: "Schatten met geld", emoji: "🧐", blok: 3,
+  doel: "Ik oefen schattend rekenen met geld",
+  maak(niv) {
+    const soort = niv === 1 ? kies(["ongeveer", "ongeveer", "samen"])
+      : niv === 2 ? kies(["ongeveer", "samen", "genoeg", "genoeg"])
+      : kies(["genoeg", "briefje", "tientallen", "samen"]);
+    const dingen = schud(WINKEL);
+    const prijsRij = (prijzen, extra) => vlak => {
+      const rij = el("div", { class: "rij", stijl: "gap:32px;align-items:center" });
+      prijzen.forEach((c, i) => rij.appendChild(winkelPrijs(dingen[i], c)));
+      if (extra) rij.appendChild(extra());
+      vlak.appendChild(rij);
+    };
+
+    if (soort === "ongeveer") {
+      const e = niv === 1 ? rnd(2, 9) : kies([rnd(2, 19), kies([10, 20, 30, 40, 50])]);
+      const c = bijnaPrijs(e);
+      const opties = rondOpties(e, 1);
+      return keuzeVraag({
+        opdracht: "Wat kost " + deDing(dingen[0]) + " <b>ongeveer</b>?",
+        uitleg: rondUitleg(c) + ". Dus ongeveer " + e + " euro.",
+        opties, goed: opties.indexOf(e),
+        boven: prijsRij([c]),
+        inhoud(knop, x) { knop.textContent = "ongeveer " + x + " euro"; }
+      });
+    }
+
+    if (soort === "samen") {
+      const n = niv === 3 ? 3 : 2;
+      const max = niv === 1 ? 10 : 20;
+      let es;
+      do { es = reeks(n, () => rnd(1, niv === 1 ? 6 : 9)); } while (es.reduce((a, b) => a + b, 0) > max);
+      const prijzen = es.map(bijnaPrijs);
+      const s = es.reduce((a, b) => a + b, 0);
+      const opties = rondOpties(s, kies([1, 2]));
+      return keuzeVraag({
+        opdracht: "Je koopt " + opsomming(dingen.slice(0, n).map(deDing)) + ". Wat kost dat <b>ongeveer</b> samen?",
+        uitleg: prijzen.map(rondUitleg).join(". ") + ". " + es.join(" + ") + " = " + s + ". Samen ongeveer " + s + " euro.",
+        opties, goed: opties.indexOf(s),
+        boven: prijsRij(prijzen),
+        inhoud(knop, x) { knop.textContent = "ongeveer " + x + " euro"; }
+      });
+    }
+
+    if (soort === "genoeg") {
+      const n = niv === 3 ? kies([2, 3]) : 2;
+      let es, s, heb;
+      for (let t = 0; t < 200; t++) {
+        es = reeks(n, () => rnd(1, 9));
+        s = es.reduce((a, b) => a + b, 0);
+        heb = kies([5, 10, 10, 20]);
+        if (Math.abs(s - heb) >= 2 && s <= heb + 8) break;
+      }
+      const prijzen = es.map(bijnaPrijs);
+      const kan = s < heb;
+      return keuzeVraag({
+        opdracht: "Je hebt een <b>briefje van " + heb + " euro</b>. Is dat genoeg voor " + opsomming(dingen.slice(0, n).map(deDing)) + "? Schat het!",
+        uitleg: prijzen.map(rondUitleg).join(". ") + ". Samen ongeveer " + es.join(" + ") + " = " + s + " euro. Dat is " +
+          (kan ? "minder dan " + heb + " euro, dus het is genoeg." : "meer dan " + heb + " euro, dus het is te weinig."),
+        opties: ["Ja, dat is genoeg", "Nee, te weinig"], goed: kan ? 0 : 1,
+        boven: prijsRij(prijzen, () => geldPlaatje(heb * 100, 76)),
+        inhoud(knop, t) { knop.textContent = t; }
+      });
+    }
+
+    if (soort === "briefje") {
+      const n = kies([2, 3]);
+      const briefjes = [5, 10, 20, 50];
+      let es, s, goed;
+      for (let t = 0; t < 200; t++) {
+        es = reeks(n, () => rnd(2, 15));
+        s = es.reduce((a, b) => a + b, 0);
+        goed = briefjes.find(b => b >= s + 1);
+        const vorige = briefjes[briefjes.indexOf(goed) - 1] || 0;
+        if (goed && s >= vorige + 2) break;
+      }
+      const prijzen = es.map(bijnaPrijs);
+      return keuzeVraag({
+        opdracht: "Je koopt " + opsomming(dingen.slice(0, n).map(deDing)) + ". Wat is het <b>kleinste briefje</b> waarmee je kunt betalen?",
+        uitleg: prijzen.map(rondUitleg).join(". ") + ". Samen ongeveer " + es.join(" + ") + " = " + s +
+          " euro. Het kleinste briefje dat genoeg is, is het briefje van " + goed + " euro.",
+        opties: briefjes, goed: briefjes.indexOf(goed), plaatje: true,
+        boven: prijsRij(prijzen),
+        inhoud(knop, b) { knop.appendChild(geldPlaatje(b * 100, 70)); knop.setAttribute("data-naam", "briefje van " + b + " euro"); }
+      });
+    }
+
+    /* tientallen: 19 euro en 31 euro is ongeveer 20 + 30 */
+    let ts;
+    do { ts = [rnd(1, 6), rnd(1, 6)]; } while (ts[0] + ts[1] > 9);
+    const prijzen = ts.map(t => t * 10 + kies([-2, -1, 1, 2]));
+    const s = (ts[0] + ts[1]) * 10;
+    const opties = rondOpties(s, 10);
+    return keuzeVraag({
+      opdracht: "Je koopt " + deDing(dingen[0]) + " en " + deDing(dingen[1]) + ". Wat kost dat <b>ongeveer</b> samen?",
+      uitleg: prijzen.map((p, i) => p + " euro is ongeveer " + ts[i] * 10 + " euro").join(". ") + ". " +
+        ts[0] * 10 + " + " + ts[1] * 10 + " = " + s + ". Samen ongeveer " + s + " euro.",
+      opties, goed: opties.indexOf(s),
+      boven(vlak) {
+        const rij = el("div", { class: "rij", stijl: "gap:36px" });
+        prijzen.forEach((p, i) => rij.appendChild(winkelPrijs(dingen[i], p * 100)));
+        vlak.appendChild(rij);
+      },
+      inhoud(knop, x) { knop.textContent = "ongeveer " + x + " euro"; }
     });
   }
 };

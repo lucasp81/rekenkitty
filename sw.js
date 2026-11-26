@@ -8,7 +8,7 @@
    Heb je bestanden aangepast? Zet dan hieronder VERSIE een nummer hoger, dan
    ruimt de tablet de oude cache op.
    ========================================================================= */
-const VERSIE = "rekenkitty-v5";
+const VERSIE = "rekenkitty-v6";
 
 const BESTANDEN = [
   "./",
